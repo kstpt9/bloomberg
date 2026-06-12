@@ -1,0 +1,599 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); background: var(--color-background-tertiary); }
+
+#app { display: flex; height: 100vh; min-height: 700px; flex-direction: column; }
+
+.topbar {
+  display: flex; align-items: center; gap: 0;
+  background: var(--color-background-primary);
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  height: 44px; padding: 0 12px; flex-shrink: 0;
+}
+.logo { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-right: 16px; letter-spacing: -0.3px; }
+.logo span { color: #1D9E75; }
+.search-bar {
+  flex: 1; max-width: 360px;
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md);
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 10px; height: 28px;
+}
+.search-bar input {
+  border: none; background: transparent; outline: none;
+  font-size: 13px; color: var(--color-text-primary); width: 100%;
+}
+.search-bar i { font-size: 14px; color: var(--color-text-secondary); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.tb-btn {
+  background: none; border: none; cursor: pointer;
+  font-size: 13px; color: var(--color-text-secondary);
+  padding: 4px 8px; border-radius: var(--border-radius-md);
+  display: flex; align-items: center; gap: 4px;
+}
+.tb-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.tb-btn.active { color: #1D9E75; }
+.badge { background: #1D9E75; color: white; font-size: 10px; border-radius: 20px; padding: 1px 5px; }
+
+.main { display: flex; flex: 1; overflow: hidden; }
+
+.sidebar {
+  width: 48px; background: var(--color-background-primary);
+  border-right: 0.5px solid var(--color-border-tertiary);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 0; gap: 4px; flex-shrink: 0;
+}
+.sb-item {
+  width: 36px; height: 36px; border-radius: var(--border-radius-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px; color: var(--color-text-secondary);
+  border: none; background: none; position: relative;
+}
+.sb-item:hover, .sb-item.active { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.sb-item.active { color: #1D9E75; }
+.sb-sep { width: 24px; height: 0.5px; background: var(--color-border-tertiary); margin: 4px 0; }
+
+.content { flex: 1; display: flex; overflow: hidden; }
+
+.panel {
+  display: none; flex: 1; overflow: hidden;
+}
+.panel.active { display: flex; flex-direction: column; }
+
+.panel-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  background: var(--color-background-primary);
+  flex-shrink: 0;
+}
+.panel-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.panel-tabs { display: flex; gap: 2px; }
+.ptab {
+  font-size: 12px; padding: 3px 10px; border-radius: var(--border-radius-md);
+  border: none; background: none; cursor: pointer; color: var(--color-text-secondary);
+}
+.ptab:hover { background: var(--color-background-secondary); }
+.ptab.active { background: var(--color-background-secondary); color: var(--color-text-primary); font-weight: 500; }
+.ml-auto { margin-left: auto; }
+
+.panel-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+.card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg); padding: 12px 14px;
+}
+.card-title { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+
+.metrics-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+.metric-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.metric-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.metric-sub { font-size: 11px; margin-top: 2px; }
+.up { color: #1D9E75; }
+.down { color: #E24B4A; }
+
+.index-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.index-table th { font-size: 11px; color: var(--color-text-secondary); text-align: left; padding: 4px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); font-weight: 500; }
+.index-table td { padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+.index-table tr:last-child td { border-bottom: none; }
+.index-table tr:hover td { background: var(--color-background-secondary); }
+.t-right { text-align: right; }
+
+.ticker-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md); padding: 3px 8px;
+  font-size: 12px; cursor: pointer;
+}
+.ticker-chip:hover { border-color: var(--color-border-secondary); }
+
+.sparkline { height: 40px; width: 100%; }
+
+.news-item { padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.news-item:last-child { border-bottom: none; }
+.news-source { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 3px; }
+.news-headline { font-size: 13px; color: var(--color-text-primary); line-height: 1.4; cursor: pointer; }
+.news-headline:hover { color: #1D9E75; }
+.news-time { font-size: 11px; color: var(--color-text-secondary); margin-top: 3px; }
+
+.startup-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.startup-row:last-child { border-bottom: none; }
+.startup-avatar { width: 32px; height: 32px; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+.startup-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.startup-meta { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+.startup-right { margin-left: auto; text-align: right; }
+.stage-badge { font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500; }
+.stage-seed { background: #E1F5EE; color: #0F6E56; }
+.stage-a { background: #E6F1FB; color: #185FA5; }
+.stage-b { background: #EEEDFE; color: #534AB7; }
+.stage-growth { background: #FAEEDA; color: #854F0B; }
+
+.workspace-layout { display: flex; flex: 1; overflow: hidden; gap: 0; }
+.ws-sidebar { width: 200px; border-right: 0.5px solid var(--color-border-tertiary); padding: 12px 8px; overflow-y: auto; flex-shrink: 0; background: var(--color-background-primary); }
+.ws-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: var(--border-radius-md); cursor: pointer; font-size: 13px; color: var(--color-text-secondary); }
+.ws-item:hover, .ws-item.active { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.ws-item i { font-size: 15px; }
+.ws-section { font-size: 11px; color: var(--color-text-secondary); padding: 10px 8px 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+.ws-editor { flex: 1; padding: 24px 28px; overflow-y: auto; }
+.doc-title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; border: none; outline: none; background: transparent; width: 100%; }
+.doc-meta { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 20px; display: flex; gap: 12px; }
+.doc-body { font-size: 14px; color: var(--color-text-primary); line-height: 1.7; }
+.doc-body p { margin-bottom: 12px; }
+.doc-block { background: var(--color-background-secondary); border-left: 2px solid #1D9E75; padding: 10px 14px; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; margin: 12px 0; font-size: 13px; }
+.doc-h2 { font-size: 17px; font-weight: 500; margin: 20px 0 8px; color: var(--color-text-primary); }
+.linked-data { display: flex; align-items: center; gap: 8px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px 12px; margin: 8px 0; cursor: pointer; font-size: 13px; }
+.linked-data:hover { border-color: #1D9E75; }
+.linked-data i { color: #1D9E75; font-size: 16px; }
+
+.chat-panel { width: 280px; border-left: 0.5px solid var(--color-border-tertiary); display: flex; flex-direction: column; background: var(--color-background-primary); }
+.chat-header { padding: 10px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.chat-msgs { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.chat-msg { font-size: 12px; line-height: 1.5; }
+.chat-msg .sender { font-weight: 500; margin-bottom: 2px; font-size: 11px; }
+.chat-msg .bubble { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 7px 10px; color: var(--color-text-primary); }
+.chat-msg.self .bubble { background: #E1F5EE; color: #085041; }
+.chat-input-row { padding: 8px; border-top: 0.5px solid var(--color-border-tertiary); display: flex; gap: 6px; }
+.chat-input-row input { flex: 1; font-size: 12px; padding: 6px 8px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); color: var(--color-text-primary); outline: none; }
+
+.mca-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+.mca-row:last-child { border-bottom: none; }
+.mca-name { flex: 1; font-weight: 500; color: var(--color-text-primary); }
+.mca-rev { min-width: 80px; text-align: right; color: var(--color-text-secondary); }
+.mca-growth { min-width: 55px; text-align: right; font-weight: 500; }
+.mca-cin { font-size: 11px; color: var(--color-text-secondary); }
+
+.alert-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.alert-item:last-child { border-bottom: none; }
+.alert-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+.alert-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.4; }
+.alert-time { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+.two-col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.three-col { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+
+.mini-chart { height: 60px; width: 100%; }
+
+.tag { display: inline-block; font-size: 10px; padding: 2px 6px; border-radius: 20px; margin-right: 4px; }
+.tag-sector { background: #E1F5EE; color: #0F6E56; }
+.tag-stage { background: #EEEDFE; color: #534AB7; }
+.tag-city { background: #E6F1FB; color: #185FA5; }
+
+.heatmap-grid { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 4px; }
+.hm-cell { border-radius: var(--border-radius-md); padding: 8px 6px; font-size: 11px; text-align: center; cursor: pointer; }
+.hm-cell:hover { opacity: 0.85; }
+.hm-name { font-weight: 500; }
+.hm-chg { font-size: 10px; margin-top: 2px; }
+
+.sector-bar { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12px; }
+.sector-bar-fill { height: 6px; border-radius: 3px; background: #1D9E75; }
+.sector-label { min-width: 90px; color: var(--color-text-secondary); }
+.sector-val { margin-left: auto; color: var(--color-text-primary); font-weight: 500; }
+
+.flow-box { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px; text-align: center; }
+.flow-label { font-size: 11px; color: var(--color-text-secondary); }
+.flow-val { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-top: 2px; }
+.flow-change { font-size: 11px; margin-top: 2px; }
+
+.ticker-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; flex-wrap: wrap; }
+
+.company-detail { display: flex; gap: 14px; }
+.company-main { flex: 1; }
+.company-side { width: 160px; flex-shrink: 0; }
+
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.filter-btn { font-size: 11px; padding: 3px 9px; border: 0.5px solid var(--color-border-tertiary); border-radius: 20px; background: none; cursor: pointer; color: var(--color-text-secondary); }
+.filter-btn:hover, .filter-btn.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-secondary); }
+
+.progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-top: 4px; }
+.progress-fill { height: 100%; border-radius: 2px; background: #1D9E75; }
+
+.onlive { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #1D9E75; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #1D9E75; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+</style>
+
+<h2 class="sr-only">Bharat Terminal — unified financial data and collaboration platform for Indian markets</h2>
+
+<div id="app">
+  <div class="topbar">
+    <div class="logo">bharat<span>.</span>terminal</div>
+    <div class="search-bar">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" placeholder="Search company, ticker, sector, investor…" id="main-search" />
+    </div>
+    <div class="topbar-right">
+      <div class="onlive"><div class="live-dot"></div>Live</div>
+      <button class="tb-btn" onclick="switchPanel('alerts')"><i class="ti ti-bell" aria-hidden="true"></i><span class="badge">4</span></button>
+      <button class="tb-btn"><i class="ti ti-user" aria-hidden="true"></i> Rahul</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="sidebar">
+      <button class="sb-item active" id="sb-markets" onclick="switchPanel('markets')" title="Markets"><i class="ti ti-chart-line" aria-hidden="true"></i></button>
+      <button class="sb-item" id="sb-startups" onclick="switchPanel('startups')" title="Private Markets"><i class="ti ti-rocket" aria-hidden="true"></i></button>
+      <button class="sb-item" id="sb-mca" onclick="switchPanel('mca')" title="MCA Intelligence"><i class="ti ti-building" aria-hidden="true"></i></button>
+      <button class="sb-item" id="sb-macro" onclick="switchPanel('macro')" title="Macro & RBI"><i class="ti ti-world" aria-hidden="true"></i></button>
+      <div class="sb-sep"></div>
+      <button class="sb-item" id="sb-workspace" onclick="switchPanel('workspace')" title="Workspace"><i class="ti ti-notes" aria-hidden="true"></i></button>
+      <button class="sb-item" id="sb-alerts" onclick="switchPanel('alerts')" title="Alerts"><i class="ti ti-bell" aria-hidden="true"></i></button>
+      <div class="sb-sep"></div>
+      <button class="sb-item" onclick="sendPrompt('Help me set up my Bharat Terminal workspace')" title="Ask AI"><i class="ti ti-sparkles" aria-hidden="true"></i></button>
+    </div>
+
+    <div class="content">
+
+      <!-- MARKETS PANEL -->
+      <div class="panel active" id="panel-markets">
+        <div class="panel-header">
+          <span class="panel-title">Markets</span>
+          <div class="panel-tabs" style="margin-left:12px">
+            <button class="ptab active" onclick="mktTab(this,'overview')">Overview</button>
+            <button class="ptab" onclick="mktTab(this,'equities')">Equities</button>
+            <button class="ptab" onclick="mktTab(this,'sectors')">Sectors</button>
+            <button class="ptab" onclick="mktTab(this,'news')">News</button>
+          </div>
+          <div class="ml-auto" style="font-size:12px;color:var(--color-text-secondary)">NSE · BSE · 11 Jun 2026 · 15:30 IST</div>
+        </div>
+        <div class="panel-body" id="mkt-body">
+
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Nifty 50</div><div class="metric-val">24,812</div><div class="metric-sub up">+0.84% ▲</div></div>
+            <div class="metric"><div class="metric-label">Sensex</div><div class="metric-val">81,547</div><div class="metric-sub up">+0.76% ▲</div></div>
+            <div class="metric"><div class="metric-label">Nifty Bank</div><div class="metric-val">52,340</div><div class="metric-sub down">−0.21% ▼</div></div>
+            <div class="metric"><div class="metric-label">India VIX</div><div class="metric-val">13.4</div><div class="metric-sub down">−1.2 ▼</div></div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">Top movers</div>
+              <table class="index-table">
+                <thead><tr><th>Stock</th><th class="t-right">Price</th><th class="t-right">Chg%</th><th class="t-right">Vol</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>TATAPOWER</strong></td><td class="t-right">₹448.2</td><td class="t-right up">+4.1%</td><td class="t-right" style="font-size:11px;color:var(--color-text-secondary)">18.2M</td></tr>
+                  <tr><td><strong>ZOMATO</strong></td><td class="t-right">₹234.5</td><td class="t-right up">+3.6%</td><td class="t-right" style="font-size:11px;color:var(--color-text-secondary)">42.1M</td></tr>
+                  <tr><td><strong>PAYTM</strong></td><td class="t-right">₹812.0</td><td class="t-right up">+2.9%</td><td class="t-right" style="font-size:11px;color:var(--color-text-secondary)">9.8M</td></tr>
+                  <tr><td><strong>HDFCBANK</strong></td><td class="t-right">₹1,712</td><td class="t-right down">−1.2%</td><td class="t-right" style="font-size:11px;color:var(--color-text-secondary)">22.3M</td></tr>
+                  <tr><td><strong>RELIANCE</strong></td><td class="t-right">₹2,891</td><td class="t-right down">−0.8%</td><td class="t-right" style="font-size:11px;color:var(--color-text-secondary)">11.7M</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <div class="card-title">Sector heatmap</div>
+              <div class="heatmap-grid" id="heatmap"></div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">FII / DII flows today (₹ Cr)</div>
+              <div class="three-col" style="margin-bottom:8px">
+                <div class="flow-box"><div class="flow-label">FII Buy</div><div class="flow-val">4,812</div></div>
+                <div class="flow-box"><div class="flow-label">FII Sell</div><div class="flow-val">5,240</div></div>
+                <div class="flow-box"><div class="flow-label">Net FII</div><div class="flow-val down">−428</div></div>
+              </div>
+              <div class="three-col">
+                <div class="flow-box"><div class="flow-label">DII Buy</div><div class="flow-val">6,310</div></div>
+                <div class="flow-box"><div class="flow-label">DII Sell</div><div class="flow-val">4,190</div></div>
+                <div class="flow-box"><div class="flow-label">Net DII</div><div class="flow-val up">+2,120</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Recent news</div>
+              <div class="news-item"><div class="news-source">ET Markets</div><div class="news-headline" onclick="sendPrompt('Summarize the RBI rate hold decision and impact on banking stocks')">RBI holds repo rate at 6.25% — third consecutive pause</div><div class="news-time">38 min ago</div></div>
+              <div class="news-item"><div class="news-source">Mint</div><div class="news-headline" onclick="sendPrompt('What does Zomato\'s quick commerce expansion mean for investors?')">Zomato expands Blinkit to 200 new cities in H1 FY27</div><div class="news-time">1h 12min ago</div></div>
+              <div class="news-item"><div class="news-source">Business Standard</div><div class="news-headline" onclick="sendPrompt('Analyze Tata Power renewable energy deal implications')">Tata Power wins ₹4,200Cr solar EPC contract in Rajasthan</div><div class="news-time">2h ago</div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- STARTUPS PANEL -->
+      <div class="panel" id="panel-startups">
+        <div class="panel-header">
+          <span class="panel-title">Private & Startup Markets</span>
+          <div class="panel-tabs" style="margin-left:12px">
+            <button class="ptab active" onclick="stTab(this,'deals')">Recent deals</button>
+            <button class="ptab" onclick="stTab(this,'watchlist')">Watchlist</button>
+            <button class="ptab" onclick="stTab(this,'ipo')">IPO pipeline</button>
+            <button class="ptab" onclick="stTab(this,'secondary')">Secondary</button>
+          </div>
+          <div class="ml-auto"><button class="tb-btn" onclick="sendPrompt('Find me seed-stage Indian fintech startups that raised in the last 90 days')"><i class="ti ti-filter" aria-hidden="true"></i> Filter ↗</button></div>
+        </div>
+        <div class="panel-body">
+          <div class="filter-row" id="stage-filters">
+            <button class="filter-btn active" onclick="filterStage(this,'all')">All stages</button>
+            <button class="filter-btn" onclick="filterStage(this,'seed')">Seed</button>
+            <button class="filter-btn" onclick="filterStage(this,'series-a')">Series A</button>
+            <button class="filter-btn" onclick="filterStage(this,'series-b')">Series B</button>
+            <button class="filter-btn" onclick="filterStage(this,'growth')">Growth</button>
+            <button class="filter-btn" onclick="filterStage(this,'fintech')">Fintech</button>
+            <button class="filter-btn" onclick="filterStage(this,'saas')">SaaS</button>
+            <button class="filter-btn" onclick="filterStage(this,'climatetech')">Climate</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Funding rounds — last 30 days</div>
+            <div id="startup-list">
+              <div class="startup-row"><div class="startup-avatar" style="background:#E1F5EE;color:#0F6E56">KH</div><div><div class="startup-name">Kredmo Health</div><div class="startup-meta">Health fintech · Bengaluru <span class="tag tag-stage">Series A</span></div></div><div class="startup-right"><div style="font-size:14px;font-weight:500">$12M</div><div style="font-size:11px;color:var(--color-text-secondary)">Peak XV, Beams</div></div></div>
+              <div class="startup-row"><div class="startup-avatar" style="background:#E6F1FB;color:#185FA5">SL</div><div><div class="startup-name">Sahaj Logistics</div><div class="startup-meta">B2B logistics · Mumbai <span class="tag tag-stage">Seed</span></div></div><div class="startup-right"><div style="font-size:14px;font-weight:500">$3.2M</div><div style="font-size:11px;color:var(--color-text-secondary)">Accel, angels</div></div></div>
+              <div class="startup-row"><div class="startup-avatar" style="background:#FAEEDA;color:#854F0B">AG</div><div><div class="startup-name">Agrowtech</div><div class="startup-meta">Agri SaaS · Pune <span class="tag tag-stage">Series B</span></div></div><div class="startup-right"><div style="font-size:14px;font-weight:500">$28M</div><div style="font-size:11px;color:var(--color-text-secondary)">Lightspeed, Nuvama</div></div></div>
+              <div class="startup-row"><div class="startup-avatar" style="background:#EEEDFE;color:#534AB7">NX</div><div><div class="startup-name">Nexus Climate</div><div class="startup-meta">Climate tech · Chennai <span class="tag tag-stage">Seed</span></div></div><div class="startup-right"><div style="font-size:14px;font-weight:500">$1.8M</div><div style="font-size:11px;color:var(--color-text-secondary)">Climake VC</div></div></div>
+              <div class="startup-row"><div class="startup-avatar" style="background:#FAECE7;color:#993C1D">RP</div><div><div class="startup-name">Rupiya Pay</div><div class="startup-meta">Payments · Delhi <span class="tag tag-stage">Series A</span></div></div><div class="startup-right"><div style="font-size:14px;font-weight:500">$18M</div><div style="font-size:11px;color:var(--color-text-secondary)">Tiger Global, Matrix</div></div></div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">Funding by sector — FY26</div>
+              <div class="sector-bar"><span class="sector-label">Fintech</span><div style="flex:1"><div class="sector-bar-fill" style="width:85%"></div></div><span class="sector-val">$2.1B</span></div>
+              <div class="sector-bar"><span class="sector-label">SaaS</span><div style="flex:1"><div class="sector-bar-fill" style="width:68%"></div></div><span class="sector-val">$1.6B</span></div>
+              <div class="sector-bar"><span class="sector-label">D2C</span><div style="flex:1"><div class="sector-bar-fill" style="width:50%"></div></div><span class="sector-val">$1.2B</span></div>
+              <div class="sector-bar"><span class="sector-label">Healthtech</span><div style="flex:1"><div class="sector-bar-fill" style="width:40%"></div></div><span class="sector-val">$940M</span></div>
+              <div class="sector-bar"><span class="sector-label">Climate</span><div style="flex:1"><div class="sector-bar-fill" style="width:28%"></div></div><span class="sector-val">$680M</span></div>
+              <div class="sector-bar"><span class="sector-label">Agritech</span><div style="flex:1"><div class="sector-bar-fill" style="width:20%"></div></div><span class="sector-val">$490M</span></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Cap table signals — MCA derived</div>
+              <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Ownership changes filed in last 14 days</div>
+              <div class="startup-row" style="padding:6px 0"><div><div class="startup-name" style="font-size:12px">Agrowtech</div><div class="startup-meta">Lightspeed: 8.2% → 14.1%</div></div><div class="startup-right"><span style="font-size:11px;background:#E1F5EE;color:#0F6E56;padding:2px 7px;border-radius:20px">New investor</span></div></div>
+              <div class="startup-row" style="padding:6px 0"><div><div class="startup-name" style="font-size:12px">Kredmo Health</div><div class="startup-meta">Founder sold 2.1% secondary</div></div><div class="startup-right"><span style="font-size:11px;background:#FAEEDA;color:#854F0B;padding:2px 7px;border-radius:20px">Secondary</span></div></div>
+              <div class="startup-row" style="padding:6px 0;border-bottom:none"><div><div class="startup-name" style="font-size:12px">Rupiya Pay</div><div class="startup-meta">ESOP pool expanded to 12%</div></div><div class="startup-right"><span style="font-size:11px;background:#E6F1FB;color:#185FA5;padding:2px 7px;border-radius:20px">ESOP</span></div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- MCA PANEL -->
+      <div class="panel" id="panel-mca">
+        <div class="panel-header">
+          <span class="panel-title">MCA Intelligence</span>
+          <div class="panel-tabs" style="margin-left:12px">
+            <button class="ptab active">Company screen</button>
+            <button class="ptab">Filing alerts</button>
+            <button class="ptab">Director graph</button>
+          </div>
+          <div class="ml-auto"><button class="tb-btn" onclick="sendPrompt('Screen Indian private companies with revenue above ₹50Cr, growing over 30% YoY, in logistics or supply chain')">AI screen ↗</button></div>
+        </div>
+        <div class="panel-body">
+          <div class="card" style="background:var(--color-background-secondary);border-style:dashed">
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--color-text-secondary)">
+              <i class="ti ti-sparkles" style="color:#1D9E75;font-size:16px" aria-hidden="true"></i>
+              Natural language screen: <span style="color:var(--color-text-primary);font-style:italic">"Private logistics cos, revenue ₹50Cr–₹500Cr, YoY growth &gt;25%, net-debt-free"</span>
+              <button class="tb-btn" style="margin-left:auto" onclick="sendPrompt('Run this MCA screen: Private logistics companies, revenue ₹50Cr–₹500Cr, YoY growth above 25%, net-debt-free')">Run ↗</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Screener results — 847 companies matched</div>
+            <table class="index-table" style="font-size:12px">
+              <thead><tr><th>Company</th><th>CIN</th><th class="t-right">Rev FY25 (Cr)</th><th class="t-right">YoY</th><th class="t-right">D/E</th><th class="t-right">Directors</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><strong>Greenleaf Supply Chain</strong></td><td style="font-size:11px;color:var(--color-text-secondary)">U74999MH2018PTC</td><td class="t-right">₹184Cr</td><td class="t-right up">+41%</td><td class="t-right">0.12</td><td class="t-right" style="color:var(--color-text-secondary)">4</td><td><button class="tb-btn" onclick="sendPrompt('Deep dive on Greenleaf Supply Chain — financials, directors, recent filings, red flags')">Analyze ↗</button></td></tr>
+                <tr><td><strong>Bharat Cold Chain</strong></td><td style="font-size:11px;color:var(--color-text-secondary)">U74120DL2016PTC</td><td class="t-right">₹310Cr</td><td class="t-right up">+29%</td><td class="t-right">0.08</td><td class="t-right" style="color:var(--color-text-secondary)">6</td><td><button class="tb-btn" onclick="sendPrompt('Deep dive on Bharat Cold Chain — financials, directors, recent filings, red flags')">Analyze ↗</button></td></tr>
+                <tr><td><strong>Kargo Express</strong></td><td style="font-size:11px;color:var(--color-text-secondary)">U63000KA2019PTC</td><td class="t-right">₹92Cr</td><td class="t-right up">+37%</td><td class="t-right">0.31</td><td class="t-right" style="color:var(--color-text-secondary)">3</td><td><button class="tb-btn" onclick="sendPrompt('Deep dive on Kargo Express — financials, directors, recent filings, red flags')">Analyze ↗</button></td></tr>
+                <tr><td><strong>SwiftMile India</strong></td><td style="font-size:11px;color:var(--color-text-secondary)">U74999TN2020PTC</td><td class="t-right">₹67Cr</td><td class="t-right up">+52%</td><td class="t-right">0.04</td><td class="t-right" style="color:var(--color-text-secondary)">2</td><td><button class="tb-btn" onclick="sendPrompt('Deep dive on SwiftMile India — financials, directors, recent filings, red flags')">Analyze ↗</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">Recent filing alerts</div>
+              <div class="alert-item"><div class="alert-dot" style="background:#E24B4A"></div><div><div class="alert-text">Charge created — Kredmo Health, ₹8Cr secured loan, HDFC Bank</div><div class="alert-time">Today 09:12</div></div></div>
+              <div class="alert-item"><div class="alert-dot" style="background:#1D9E75"></div><div><div class="alert-text">Annual return filed — Agrowtech Pvt Ltd (FY25 financials now available)</div><div class="alert-time">Yesterday</div></div></div>
+              <div class="alert-item"><div class="alert-dot" style="background:#EF9F27"></div><div><div class="alert-text">Director resigned — SwiftMile India, Ramesh Nair (CFO)</div><div class="alert-time">2 days ago</div></div></div>
+              <div class="alert-item"><div class="alert-dot" style="background:#378ADD"></div><div><div class="alert-text">Paid-up capital increased — Rupiya Pay, ₹4.2Cr new allotment</div><div class="alert-time">3 days ago</div></div></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Director network — Greenleaf Supply Chain</div>
+              <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Directors and their other company roles</div>
+              <div class="mca-row"><div><div class="mca-name" style="font-size:12px">Priya Mehta</div><div class="mca-cin">Also director at 3 other cos</div></div><span class="stage-badge stage-a">Active</span></div>
+              <div class="mca-row"><div><div class="mca-name" style="font-size:12px">Arvind Shah</div><div class="mca-cin">Disqualified in 1 company (2022)</div></div><span class="stage-badge" style="background:#FCEBEB;color:#A32D2D">⚠ Flag</span></div>
+              <div class="mca-row" style="border-bottom:none"><div><div class="mca-name" style="font-size:12px">Sunita Rao</div><div class="mca-cin">Clean record, 2 other active cos</div></div><span class="stage-badge stage-seed">Clean</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MACRO PANEL -->
+      <div class="panel" id="panel-macro">
+        <div class="panel-header">
+          <span class="panel-title">Macro & RBI</span>
+        </div>
+        <div class="panel-body">
+          <div class="metrics-row">
+            <div class="metric"><div class="metric-label">Repo rate</div><div class="metric-val">6.25%</div><div class="metric-sub" style="color:var(--color-text-secondary)">Held — Jun 2026</div></div>
+            <div class="metric"><div class="metric-label">CPI inflation</div><div class="metric-val">4.1%</div><div class="metric-sub down">↓ from 4.4%</div></div>
+            <div class="metric"><div class="metric-label">GDP growth</div><div class="metric-val">7.2%</div><div class="metric-sub up">FY26 estimate</div></div>
+            <div class="metric"><div class="metric-label">USD/INR</div><div class="metric-val">83.42</div><div class="metric-sub up">+0.12% today</div></div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">RBI circulars — last 30 days</div>
+              <div class="news-item"><div class="news-source">RBI · Monetary Policy</div><div class="news-headline" onclick="sendPrompt('Summarize latest RBI circular on digital lending guidelines')">Updated digital lending guidelines — NBFC compliance deadline Sep 2026</div><div class="news-time">8 Jun 2026</div></div>
+              <div class="news-item"><div class="news-source">RBI · Forex</div><div class="news-headline" onclick="sendPrompt('What changed in RBI FEMA regulations for startup fundraising?')">FEMA update: automatic route limit raised to $5M for startups</div><div class="news-time">1 Jun 2026</div></div>
+              <div class="news-item"><div class="news-source">SEBI · Capital Markets</div><div class="news-headline" onclick="sendPrompt('Explain the new SEBI SME IPO eligibility norms')">New SME IPO eligibility norms — min profitability threshold revised</div><div class="news-time">28 May 2026</div></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Credit growth by sector (YoY)</div>
+              <div class="sector-bar"><span class="sector-label">MSMEs</span><div style="flex:1"><div class="sector-bar-fill" style="width:78%"></div></div><span class="sector-val">18.4%</span></div>
+              <div class="sector-bar"><span class="sector-label">Retail</span><div style="flex:1"><div class="sector-bar-fill" style="width:65%"></div></div><span class="sector-val">15.2%</span></div>
+              <div class="sector-bar"><span class="sector-label">Agriculture</span><div style="flex:1"><div class="sector-bar-fill" style="width:55%"></div></div><span class="sector-val">13.1%</span></div>
+              <div class="sector-bar"><span class="sector-label">Infrastructure</span><div style="flex:1"><div class="sector-bar-fill" style="width:48%"></div></div><span class="sector-val">11.6%</span></div>
+              <div class="sector-bar"><span class="sector-label">Industry</span><div style="flex:1"><div class="sector-bar-fill" style="width:32%"></div></div><span class="sector-val">7.8%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WORKSPACE PANEL -->
+      <div class="panel" id="panel-workspace">
+        <div class="panel-header">
+          <span class="panel-title">Workspace</span>
+          <div class="ml-auto" style="display:flex;gap:6px">
+            <button class="tb-btn"><i class="ti ti-share" aria-hidden="true"></i> Share</button>
+            <button class="tb-btn"><i class="ti ti-plus" aria-hidden="true"></i> New doc</button>
+          </div>
+        </div>
+        <div class="workspace-layout">
+          <div class="ws-sidebar">
+            <div class="ws-section">Team</div>
+            <div class="ws-item active"><i class="ti ti-users" aria-hidden="true"></i> Fund Research</div>
+            <div class="ws-item"><i class="ti ti-chart-bar" aria-hidden="true"></i> Deal Pipeline</div>
+            <div class="ws-item"><i class="ti ti-file-text" aria-hidden="true"></i> IC Memos</div>
+            <div class="ws-section">Personal</div>
+            <div class="ws-item"><i class="ti ti-notes" aria-hidden="true"></i> My Notes</div>
+            <div class="ws-item"><i class="ti ti-star" aria-hidden="true"></i> Watchlist notes</div>
+            <div class="ws-section">Linked data</div>
+            <div class="ws-item"><i class="ti ti-rocket" aria-hidden="true"></i> Agrowtech</div>
+            <div class="ws-item"><i class="ti ti-rocket" aria-hidden="true"></i> Rupiya Pay</div>
+            <div class="ws-item"><i class="ti ti-building" aria-hidden="true"></i> Greenleaf SC</div>
+          </div>
+          <div class="ws-editor">
+            <input class="doc-title" value="Agrowtech — Series B Investment Memo" readonly />
+            <div class="doc-meta">
+              <span><i class="ti ti-user" style="font-size:13px" aria-hidden="true"></i> Rahul Sharma</span>
+              <span><i class="ti ti-calendar" style="font-size:13px" aria-hidden="true"></i> 10 Jun 2026</span>
+              <span><i class="ti ti-users" style="font-size:13px" aria-hidden="true"></i> Shared with 3</span>
+            </div>
+            <div class="doc-body">
+              <p>Agrowtech is a B2B SaaS platform serving 14,000+ Indian farmers and agri-input dealers. The company has demonstrated strong unit economics and is growing revenue at 37% YoY on the back of expanding geographies in Maharashtra, MP, and AP.</p>
+              <div class="doc-block">Thesis: India's agri-input market is $25B+ and deeply fragmented. Agrowtech's verticalized SaaS + embedded credit play mirrors Ninjacart's supply-chain model but targets the dealer layer instead of the farmer directly.</div>
+              <div class="doc-h2">Live data — linked from terminal</div>
+              <div class="linked-data" onclick="switchPanel('startups')"><i class="ti ti-rocket" aria-hidden="true"></i><span>Agrowtech funding history — $28M Series B (Lightspeed, Nuvama) — click to open</span><i class="ti ti-arrow-right" style="margin-left:auto;font-size:14px;color:var(--color-text-secondary)" aria-hidden="true"></i></div>
+              <div class="linked-data" onclick="switchPanel('mca')"><i class="ti ti-building" aria-hidden="true"></i><span>MCA filing: Annual return filed — FY25 financials available</span><i class="ti ti-arrow-right" style="margin-left:auto;font-size:14px;color:var(--color-text-secondary)" aria-hidden="true"></i></div>
+              <div class="linked-data" onclick="sendPrompt('Pull Agrowtech cap table changes from MCA filings and summarize ownership evolution')"><i class="ti ti-table" aria-hidden="true"></i><span>Cap table — Lightspeed 14.1%, founders 48%, ESOP 10% — AI pull ↗</span><i class="ti ti-arrow-right" style="margin-left:auto;font-size:14px;color:var(--color-text-secondary)" aria-hidden="true"></i></div>
+              <div class="doc-h2">Key risks</div>
+              <p>1. Seasonal revenue concentration (kharif crop cycle accounts for ~60% of GMV). 2. Director flag on Greenleaf SC (related party supplier) — Arvind Shah overlap needs diligence. 3. D/E of 0.31 is manageable but higher than peers.</p>
+              <div class="doc-h2">Decision</div>
+              <p>Recommend proceeding to partner meeting. Request updated cap table, FY25 audited financials, and customer reference calls with 3 large dealers.</p>
+            </div>
+          </div>
+          <div class="chat-panel">
+            <div class="chat-header"><i class="ti ti-messages" style="font-size:16px;color:#1D9E75" aria-hidden="true"></i> Team chat</div>
+            <div class="chat-msgs">
+              <div class="chat-msg"><div class="sender" style="color:var(--color-text-secondary)">Priya · 10:14</div><div class="bubble">I've linked the MCA filings for Agrowtech. The Arvind Shah flag is worth escalating — he was disqualified in a shell company in 2022.</div></div>
+              <div class="chat-msg"><div class="sender" style="color:var(--color-text-secondary)">Vikram · 10:31</div><div class="bubble">Noted. The Lightspeed term sheet is at $28M pre-money. Should we model a co-invest scenario?</div></div>
+              <div class="chat-msg self"><div class="sender" style="color:#0F6E56">You · 11:02</div><div class="bubble">Yes — I'll run the dilution model. Also flagging the Greenleaf related party angle in the risks section.</div></div>
+              <div class="chat-msg"><div class="sender" style="color:var(--color-text-secondary)">Priya · 11:18</div><div class="bubble">Good catch. Let's get external counsel to review before IC.</div></div>
+            </div>
+            <div class="chat-input-row">
+              <input type="text" placeholder="Message team…" />
+              <button class="tb-btn" style="padding:4px 8px"><i class="ti ti-send" aria-hidden="true"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERTS PANEL -->
+      <div class="panel" id="panel-alerts">
+        <div class="panel-header">
+          <span class="panel-title">Alerts & signals</span>
+          <div class="ml-auto"><button class="tb-btn" onclick="sendPrompt('Set up an alert for any Indian fintech startup that files a charge above ₹10Cr with MCA')">New alert ↗</button></div>
+        </div>
+        <div class="panel-body">
+          <div class="card">
+            <div class="card-title">Active alerts — 4 new</div>
+            <div class="alert-item"><div class="alert-dot" style="background:#E24B4A"></div><div><div class="alert-text" style="font-weight:500">Director disqualification flag — Greenleaf Supply Chain (Arvind Shah)</div><div class="alert-time">Today 09:12 · MCA signal</div></div><button class="tb-btn" onclick="sendPrompt('Tell me more about the Arvind Shah director flag on Greenleaf Supply Chain')">Details ↗</button></div>
+            <div class="alert-item"><div class="alert-dot" style="background:#1D9E75"></div><div><div class="alert-text">Zomato bulk deal — FII sold 1.2% stake via block deal at ₹231</div><div class="alert-time">Today 10:45 · BSE bulk deal data</div></div><button class="tb-btn" onclick="sendPrompt('Analyze implications of Zomato FII block deal today')">Details ↗</button></div>
+            <div class="alert-item"><div class="alert-dot" style="background:#EF9F27"></div><div><div class="alert-text">SEBI insider trading disclosure — Tata Power director acquired 50,000 shares</div><div class="alert-time">Yesterday · SEBI filing</div></div><button class="tb-btn" onclick="sendPrompt('What does insider buying at Tata Power signal?')">Details ↗</button></div>
+            <div class="alert-item"><div class="alert-dot" style="background:#378ADD"></div><div><div class="alert-text">Rupiya Pay ESOP pool expanded — potential pre-IPO signal based on pattern match</div><div class="alert-time">3 days ago · MCA + pattern AI</div></div><button class="tb-btn" onclick="sendPrompt('Why does ESOP pool expansion signal pre-IPO activity? Is Rupiya Pay likely to IPO?')">Details ↗</button></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Alert rules</div>
+            <table class="index-table" style="font-size:12px">
+              <thead><tr><th>Rule</th><th>Trigger</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>MCA charge &gt; ₹10Cr, fintech sector</td><td>MCA filings</td><td><span style="color:#1D9E75">Active</span></td></tr>
+                <tr><td>Any Agrowtech / Rupiya Pay filing</td><td>MCA + news</td><td><span style="color:#1D9E75">Active</span></td></tr>
+                <tr><td>SEBI bulk deal &gt; 0.5%, Nifty 200</td><td>BSE bulk data</td><td><span style="color:#1D9E75">Active</span></td></tr>
+                <tr><td>RBI circular — NBFC or digital lending</td><td>RBI RSS</td><td><span style="color:#1D9E75">Active</span></td></tr>
+                <tr><td>Insider trade — any watchlist stock</td><td>SEBI filings</td><td><span style="color:var(--color-text-secondary)">Paused</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('panel-' + name);
+  const btn = document.getElementById('sb-' + name);
+  if (panel) panel.classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function mktTab(el, tab) {
+  document.querySelectorAll('.panel-tabs .ptab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function stTab(el, tab) {
+  document.querySelectorAll('#panel-startups .ptab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function filterStage(el, stage) {
+  document.querySelectorAll('#stage-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+const heatmapData = [
+  {name:'IT', chg:+1.8, pos:true},{name:'Auto', chg:+1.2, pos:true},{name:'FMCG', chg:+0.6, pos:true},
+  {name:'Pharma', chg:+0.3, pos:true},{name:'Realty', chg:-0.4, pos:false},{name:'Metal', chg:-0.9, pos:false},
+  {name:'Energy', chg:+2.1, pos:true},{name:'Media', chg:-1.4, pos:false},{name:'Bank', chg:-0.2, pos:false},
+  {name:'Infra', chg:+1.1, pos:true},{name:'PSU', chg:+0.7, pos:true},{name:'Telecom', chg:-0.6, pos:false}
+];
+
+const grid = document.getElementById('heatmap');
+heatmapData.forEach(d => {
+  const cell = document.createElement('div');
+  cell.className = 'hm-cell';
+  const intensity = Math.min(Math.abs(d.chg) / 2.5, 1);
+  if (d.pos) {
+    const g = Math.round(100 + intensity * 58);
+    cell.style.background = `rgba(29,${g},117,${0.12 + intensity * 0.25})`;
+    cell.style.color = '#0F6E56';
+  } else {
+    cell.style.background = `rgba(226,75,74,${0.10 + intensity * 0.22})`;
+    cell.style.color = '#A32D2D';
+  }
+  cell.innerHTML = `<div class="hm-name">${d.name}</div><div class="hm-chg">${d.chg > 0 ? '+' : ''}${d.chg}%</div>`;
+  cell.onclick = () => sendPrompt(`Tell me more about the ${d.name} sector performance today and top stocks`);
+  grid.appendChild(cell);
+});
+</script>
